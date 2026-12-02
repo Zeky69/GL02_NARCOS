@@ -3,9 +3,18 @@
   "version": "1.0.0",
   "description": "Projet GL02 - Equipe NARC'OS",
   "main": "src/cli/index.js",
-  "scripts": {
-    "test": "node --test"
+  "bin": {
+    "narcos": "src/cli/index.js"
   },
-  "dependencies": {},
-  "devDependencies": {}
+  "scripts": {
+    "start": "node src/cli/index.js",
+    "test": "node --test",
+    "generate-data": "node scripts/generate-data.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@caporal/core": "^2.0.7"
+  }
 }

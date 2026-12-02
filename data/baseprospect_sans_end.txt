@@ -1,0 +1,23 @@
+### Domaine : Électricité
+Nom : LEFÈVRE
+Prénom : Julie
+Entreprise : Saveurs Locales 1
+Fonction : Directeur commercial
+Email : julie.lefevre1@saveurs.fr
+Téléphone1 : 07 00 00 68 61
+Téléphone2 : 03 25 47 83 05
+Remarque : 05/07/24 : Pas intéressé pour le moment; 14/03/2025 : Rendez-vous fixé
+### Domaine : Informatique
+Nom : MARTIN
+Prénom : Camille
+Entreprise : Sodexim 2
+Fonction : Responsable technique
+Email : camille.martin2@sodexim.fr
+Téléphone1 : 07 01 00 02 17
+### Domaine : Travaux et aménagements
+Nom : BERTRAND
+Prénom : Hélène
+Entreprise : AquaPur 3
+Fonction : Gérant
+Email : helene.bertrand3@aquapur.fr
+Téléphone1 : 07 02 00 59 24
