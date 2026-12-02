@@ -74,7 +74,7 @@ async function loadAction(file, carnet, options = {}, io = defaultIO) {
 /**
  * `save [--path <chemin>]` : sauvegarde le carnet au format BaseProspect.
  * @param {import('../../core/Carnet')} carnet
- * @param {{path?:string}} [options]
+ * @param {{path?:string, onSaved?:(result)=>void}} [options] onSaved est appelé après une écriture réussie
  * @param {object} [io]
  */
 async function saveAction(carnet, options = {}, io = defaultIO) {
@@ -91,6 +91,7 @@ async function saveAction(carnet, options = {}, io = defaultIO) {
       return EXIT.CANCELLED;
     }
     io.log(`Sauvegarde réussie : ${result.contactCount} contact(s) enregistré(s) dans ${result.path}`);
+    if (options.onSaved) options.onSaved(result);
     return EXIT.OK;
   } catch (err) {
     if (err instanceof EmptyCarnetError) {

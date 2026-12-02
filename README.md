@@ -1,8 +1,51 @@
 # GL02_NARCOS
 
-Outil en ligne de commande (Node.js) de synchronisation des contacts entre les smartphones (vCard) et BaseProspect pour RegistreTPE.
+Outil en ligne de commande (Node.js) de synchronisation des contacts entre les smartphones (vCard) et BaseProspect pour RegistreTPE. Fonctionne sous Windows, Linux et macOS (Node.js 18 ou plus).
 
-Lancer les tests :
+## Installation
+
+```bash
+npm install
+```
+
+## Utilisation
+
+NARC'OS est un shell interactif : le carnet reste en mémoire pendant toute la session, on enchaîne les commandes, puis on enregistre avec `save`.
+
+```bash
+npm start
+```
+
+```bash
+node src/cli/index.js data/baseprospect_valide.txt
+```
+
+La deuxième forme charge directement un fichier BaseProspect au lancement (SF08). Exemple de session :
+
+```
+narcos> load data/baseprospect_valide.txt
+narcos> edit 3 --set surname John --set name Doe
+narcos> edit 3 --add-note Rendez-vous fixé
+narcos> save --path data/sortie.txt
+narcos> exit
+```
+
+| Commande | Rôle | Exigence | Responsable |
+|---|---|---|---|
+| `load <fichier>` | Charger un fichier BaseProspect | SF08 | Étudiant 1 |
+| `save [--path <chemin>]` | Sauvegarder au format BaseProspect, après confirmation | SF07 | Étudiant 1 |
+| `import <fichier.vcf>` | Importer une vCard, avec gestion des doublons | SF02, SF04 | Étudiant 2 |
+| `export (--all \| --ids <ids>) [-o <fichier>]` | Exporter en vCard | SF03 | Étudiant 2 |
+| `list [--all \| --ids <ids> \| --interval <nb1> [nb2]] [--domain <d1,d2>] [--p <champ>,<texte>]` | Afficher les contacts | SF01 | Étudiant 3 |
+| `timeline (--id <id> \| --all) [--order asc\|desc]` | Chronologie des interactions | SF06 | Étudiant 3 |
+| `overview [--domain <d1,d2>]` | Vue d'ensemble par domaine | SF09 | Étudiant 3 |
+| `edit <id> [--set <param> <valeur>]... [--add-note <texte>]...` | Modifier un contact | SF05 | Étudiant 4 |
+| `help [commande]`, `<commande> --help` | Aide | | Étudiant 4 |
+| `exit`, `quit` | Quitter (confirmation s'il reste des modifications non sauvegardées) | | Étudiant 4 |
+
+Les commandes peuvent aussi être envoyées par un fichier : `node src/cli/index.js < commandes.txt`. Le code de sortie vaut 1 si une commande a échoué.
+
+## Tests
 
 ```bash
 npm test
@@ -24,8 +67,7 @@ Exigences couvertes : `SF07`, `SF08`, `SNF01`, `SNF03`, `SNF04`.
 | `src/core/errors.js` | Erreurs métier : `BaseProspectFormatError` (avec numéro de ligne), `FileAccessError`, `EmptyCarnetError`, `InvalidContactsError`. |
 | `src/parsers/BaseProspectParser.js` | `parse(texte)` et `serialize(carnet)` écrits à la main d'après l'ABNF BaseProspect. |
 | `src/services/StorageService.js` | `loadFile()` (SF08) et `saveFile()` (SF07) : lecture UTF-8 stricte, écriture atomique après confirmation. |
-| `src/cli/commands/baseprospect.js` | Actions CLI `loadAction` et `saveAction` (affichage + confirmations `readline`), à brancher dans `src/cli/index.js` (Caporal.js, Étudiant 4). |
-| `src/cli/prompt.js` | Question oui/non avec `readline`. |
+| `src/cli/commands/baseprospect.js` | Actions CLI `loadAction` et `saveAction` (affichage + confirmations), branchées dans `src/cli/app.js`. |
 | `tests/core.test.js`, `tests/baseprospect.test.js`, `tests/fixtures/` | Tests unitaires (modèle, parseur, sérialiseur, chargement, sauvegarde, actions CLI, performance, absence de réseau). |
 
 **Séparation métier / interface (SNF03)** : `src/core`, `src/parsers` et `src/services/StorageService.js` n'utilisent ni `console` ni `readline`. Les confirmations sont passées en paramètre sous forme de fonctions (`confirmForceLoad`, `confirmWrite`), ce qui permettra de réutiliser ces modules dans le portail web. Un test vérifie cette règle.
@@ -51,7 +93,7 @@ node src/cli/index.js load <fichier>
 - **Fichier introuvable / illisible** : message d'erreur, code de sortie 2.
 - **Carnet déjà rempli** : chaque contact passe par le point d'accroche `beforeAdd(contact, carnet)` pour la gestion des doublons (SF04, Étudiant 2). Retourner `false` pour ne pas l'ajouter, ou un `Contact` à ajouter à la place.
 
-Codes de sortie : `0` succès ou annulation, `2` erreur de fichier, `3` erreur de format.
+Codes de retour de l'action : `0` succès ou annulation, `2` erreur de fichier, `3` erreur de format.
 
 ### Commande `save` (SF07)
 
@@ -89,3 +131,79 @@ END
 4. **`Nom:` sans espace** : SF07 écrit `Nom:` alors que l'ABNF écrit `Nom :`. Les deux formes sont acceptées en lecture.
 5. **Fins de ligne `LF` et lignes vides** : l'ABNF impose `CRLF` sans ligne vide, ce qui bloque les fichiers Linux/macOS. Elles sont acceptées en lecture, et l'écriture reste en `CRLF`.
 6. **Téléphone vide** : l'ABNF accepte un numéro fait uniquement d'espaces. Au moins un chiffre est exigé.
+
+---
+
+## Étudiant 4 — CLI, édition, jeu de données et tests d'intégration
+
+Exigences couvertes : `SF05`, `SNF02`, `SNF03`, `SNF05`.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `src/cli/index.js` | Point d'entrée : aide, version, chargement d'un fichier au lancement, boucle du shell. |
+| `src/cli/app.js` | Définition des commandes avec Caporal.js et exécution d'une ligne sur le carnet de la session. |
+| `src/cli/args.js` | Découpage de la ligne (guillemets) et lecture des options que Caporal ne gère pas (voir plus bas). |
+| `src/cli/prompt.js` | Lecture des lignes partagée par le shell et les confirmations (aucune ligne perdue avec une entrée redirigée). |
+| `src/cli/commands/edit.js`, `src/cli/format.js` | Action `edit` et affichage détaillé d'un contact. |
+| `src/services/EditService.js` | Logique de `edit` (SF05), sans console. |
+| `scripts/generate-data.js` | Génère le dossier `data/` (`npm run generate-data`). |
+| `tests/edit.test.js`, `tests/cli.test.js`, `tests/integration.test.js` | Tests unitaires, d'intégration et de performance. |
+
+### Commande `edit` (SF05)
+
+```
+edit <id> [--set <param> <valeur>]... [--add-note <texte>]...
+```
+
+- `--set` est répétable : `edit 3 --set surname John --set name Doe`. Une valeur avec espaces s'écrit sans guillemets : `--set fonction Directeur commercial`.
+- Paramètres acceptés : `name`/`nom`, `surname`/`prenom`, `entreprise`/`company`, `fonction`/`title`, `email`/`mail`, `phone`/`telephone1`, `phone2`/`telephone2`, `remarque`, `domaine`/`domain`.
+- `--add-note <texte>` ajoute `JJ/MM/AA : <texte>` (date du jour) à la remarque, séparé par `; `.
+- Sortie : message de succès puis la fiche complète du contact avec l'historique des remarques.
+- Erreurs : paramètre inconnu ou syntaxe incorrecte (changement ignoré, renvoi vers `--help`), champ obligatoire vidé (refusé, rappel des champs requis), remarque de plus de 250 caractères (ajout annulé), ID inexistant.
+
+### Jeu de données (`data/`)
+
+| Fichier | Contenu |
+|---|---|
+| `baseprospect_valide.txt` | 12 contacts valides sur 7 domaines. |
+| `baseprospect_2500.txt` | 2500 contacts sur 12 domaines (tests de performance). |
+| `baseprospect_anomalies.txt` | Champ vide, champ absent, remarque non datée, date impossible, remarque de plus de 250 caractères. |
+| `baseprospect_corrompu.txt` | Email mal formé ligne 6 : chargement annulé. |
+| `baseprospect_sans_end.txt` | Balise `END` absente. |
+| `contacts_valides.vcf` | 6 contacts vCard 4.0 complets. |
+| `contacts_doublons.vcf` | Doublons de `baseprospect_valide.txt` par téléphone, email et Nom + Prénom, plus un contact nouveau. |
+| `contacts_incomplets.vcf` | Contacts sans fonction, sans email ni téléphone. |
+| `contacts_invalide.vcf` | `END:VCARD` manquant. |
+
+### Tests d'intégration et performances
+
+- Aller-retour `load → edit → save → load` par les services et par le vrai programme (processus lancé avec des commandes sur l'entrée standard).
+- Une deuxième sauvegarde du carnet rechargé donne exactement le même fichier.
+- SNF02 : 2500 contacts chargés, modifiés, sauvegardés et rechargés en moins d'une seconde (environ 0,1 s pour la CLI complète).
+
+### Intégration des autres parties
+
+Les commandes `list`, `timeline`, `overview`, `import` et `export` sont déjà déclarées (options, aide). Tant que leur action n'existe pas, la CLI affiche « commande pas encore disponible ». Pour les brancher, il suffit d'exporter ces fonctions, sur le modèle de `src/cli/commands/baseprospect.js` :
+
+| Fichier à créer | Fonction | Paramètres reçus |
+|---|---|---|
+| `src/cli/commands/views.js` (Étudiant 3) | `listAction(carnet, options, io)` | `options = { all, ids?, interval?: [nb1, nb2], domains?, p?: { field, text } }` |
+| | `timelineAction(carnet, options, io)` | `options = { id?, all, order: 'asc' \| 'desc' }` |
+| | `overviewAction(carnet, options, io)` | `options = { domains? }` |
+| `src/cli/commands/vcard.js` (Étudiant 2) | `importAction(fichier, carnet, options, io)` | `options = {}` |
+| | `exportAction(carnet, options, io)` | `options = { all, ids?, output? }` |
+
+- `io` fournit `log(texte)`, `error(texte)`, `ask(question)` (réponse libre) et `confirm(question)` (oui/non). Il faut l'utiliser à la place de `console` et `readline` pour que les questions marchent dans le shell.
+- Chaque action retourne un code de sortie (0 = succès).
+- La syntaxe des options est déjà vérifiée par la CLI (nombres, listes d'IDs, `--order asc|desc`). Les règles métier restent à faire dans les services, comme l'exclusivité de `--all`, `--ids` et `--interval` (SF01).
+
+### Remarques sur Caporal.js
+
+Caporal.js gère les commandes, l'aide et les commandes inconnues. Il ne sait pas déclarer `--p` (option longue d'une seule lettre), une option à deux valeurs (`--set <param> <valeur>`, `--interval <nb1> [nb2]`) ni une option répétée. Ces options sont donc lues par `src/cli/args.js`, avec la syntaxe exacte du cahier des charges. Dans l'aide, `--p` apparaît sous la forme `-p, --pattern`, et les trois notations sont acceptées.
+
+### Écarts par rapport au cahier des charges
+
+1. **Pas d'écriture automatique après `edit`** : SF05 dit que le contact est sauvegardé après modification, mais SNF01 interdit toute écriture sans confirmation. La modification reste en mémoire, et il faut lancer `save`. `exit` prévient s'il reste des modifications non sauvegardées.
+2. **Email et téléphone vérifiés dans `edit`** : SF05 ne le demande pas. Une valeur mal formée est refusée, sinon `save` ne pourrait plus produire un fichier BaseProspect valide.

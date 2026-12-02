@@ -1,0 +1,30 @@
+BEGIN:VCARD
+VERSION:4.0
+FN:Manon RICHARD
+N:RICHARD;Manon;;;
+ORG:NetPro 1
+EMAIL;TYPE=work:manon.richard1@netpro.fr
+TEL;TYPE=cell:06 00 00 45 76
+CATEGORIES:Comptabilité
+NOTE:01/10/23 : Relance par mail\; 19/05/24 : Contrat validé et signé
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Louis LAURENT
+N:LAURENT;Louis;;;
+ORG:Compta Plus 2
+TITLE:Comptable
+CATEGORIES:Informatique
+NOTE:28/07/25 : Envoi de la plaquette\; 13/09/23 : Envoi de la plaquette
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Chloé LEFÈVRE
+N:LEFÈVRE;Chloé;;;
+ORG:TransLog 3
+TITLE:Artisan
+EMAIL;TYPE=work:chloe.lefevre3@translog.fr
+TEL;TYPE=cell:07 02 00 45 15
+TEL;TYPE=work:03 25 64 99 54
+CATEGORIES:Comptabilité
+END:VCARD

@@ -1,0 +1,64 @@
+BEGIN:VCARD
+VERSION:4.0
+FN:Marie MARTIN
+N:MARTIN;Marie;;;
+ORG:ImprimTout 1
+TITLE:Directeur commercial
+EMAIL;TYPE=work:marie.martin1@imprimtout.fr
+TEL;TYPE=cell:06 00 00 29 53
+CATEGORIES:Imprimerie
+NOTE:15/05/23 : Devis envoyé\; 21/04/25 : Devis envoyé
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Paul ROBERT
+N:ROBERT;Paul;;;
+ORG:ClearWater 2
+TITLE:Directeur commercial
+EMAIL;TYPE=work:paul.robert2@clearwater.fr
+TEL;TYPE=cell:06 01 00 54 76
+TEL;TYPE=work:03 25 91 55 62
+CATEGORIES:Espaces verts
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Léa FOURNIER
+N:FOURNIER;Léa;;;
+ORG:ImprimTout 3
+TITLE:Chef de projet
+EMAIL;TYPE=work:lea.fournier3@imprimtout.fr
+TEL;TYPE=cell:07 02 00 68 33
+CATEGORIES:Sécurité électronique
+NOTE:02/03/24 : Premier contact téléphonique\; 03/10/24 : Relance par mail
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Inès DUBOIS
+N:DUBOIS;Inès;;;
+ORG:BTP Services 4
+TITLE:Comptable
+EMAIL;TYPE=work:ines.dubois4@btp.fr
+TEL;TYPE=cell:06 03 00 04 68
+CATEGORIES:Plomberie
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Hugo BERTRAND
+N:BERTRAND;Hugo;;;
+ORG:ImprimTout 5
+TITLE:Artisan
+EMAIL;TYPE=work:hugo.bertrand5@imprimtout.fr
+TEL;TYPE=cell:07 04 00 89 96
+CATEGORIES:Électricité
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Théo FOURNIER
+N:FOURNIER;Théo;;;
+ORG:NetPro 6
+TITLE:Comptable
+EMAIL;TYPE=work:theo.fournier6@netpro.fr
+TEL;TYPE=cell:07 05 00 55 31
+CATEGORIES:Nettoyage de locaux
+NOTE:01/07/25 : Devis envoyé\; 22/12/2025 : Relance par mail
+END:VCARD
