@@ -1,0 +1,43 @@
+BEGIN:VCARD
+VERSION:4.0
+FN:Julie LEFÈVRE
+N:LEFÈVRE;Julie;;;
+ORG:Saveurs Locales 1
+TITLE:Nouveau poste
+EMAIL;TYPE=work:nouvelle.adresse@exemple.fr
+TEL;TYPE=cell:07 00 00 68 61
+TEL;TYPE=work:03 25 47 83 05
+CATEGORIES:Électricité
+NOTE:05/07/24 : Pas intéressé pour le moment\; 14/03/2025 : Rendez-vous fixé
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Camille MARTIN
+N:MARTIN;Camille;;;
+ORG:Sodexim 2
+TITLE:Responsable technique
+EMAIL;TYPE=work:camille.martin2@sodexim.fr
+TEL;TYPE=cell:07 99 99 99 99
+CATEGORIES:Informatique
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Hélène BERTRAND
+N:BERTRAND;Hélène;;;
+ORG:Nouvelle Entreprise
+TITLE:Gérant
+EMAIL;TYPE=work:autre@exemple.fr
+TEL;TYPE=cell:07 88 88 88 88
+CATEGORIES:Travaux et aménagements
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Marie MARTIN
+N:MARTIN;Marie;;;
+ORG:ImprimTout 1
+TITLE:Directeur commercial
+EMAIL;TYPE=work:marie.martin1@imprimtout.fr
+TEL;TYPE=cell:06 00 00 29 53
+CATEGORIES:Imprimerie
+NOTE:15/05/23 : Devis envoyé\; 21/04/25 : Devis envoyé
+END:VCARD

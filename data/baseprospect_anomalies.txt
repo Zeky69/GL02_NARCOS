@@ -1,0 +1,21 @@
+### Domaine : Fontaines à eau
+Nom : PETIT
+Prénom :
+Entreprise : AquaPur
+Fonction : Directeur
+Email : petit@aquapur.fr
+Téléphone1 : 06 01 02 03 04
+Remarque : Rappeler la semaine prochaine; 31/02/23 : date impossible
+Nom : GRAND
+Prénom : Marc
+Entreprise : AquaPur
+Email : grand@aquapur.fr
+Téléphone1 : 06 01 02 03 05
+Nom : LONG
+Prénom : Anne
+Entreprise : AquaPur
+Fonction : Comptable
+Email : long@aquapur.fr
+Téléphone1 : 06 01 02 03 06
+Remarque : 10/10/24 : Échange très détaillé avec la cliente. Échange très détaillé avec la cliente. Échange très détaillé avec la cliente. Échange très détaillé avec la cliente. Échange très détaillé avec la cliente. Échange très détaillé avec la cliente. Échange très détaillé avec la cliente.
+END

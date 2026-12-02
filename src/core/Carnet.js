@@ -16,6 +16,12 @@ class Carnet {
     /** @type {Map<number, Contact>} — Map : accès O(1) par ID et ordre d'insertion conservé (SNF02). */
     this._contacts = new Map();
     this._nextId = 1;
+    this._revision = 0;
+  }
+
+  /** Compteur incrémenté à chaque modification (permet de savoir s'il reste des changements non sauvegardés). */
+  get revision() {
+    return this._revision;
   }
 
   get size() {
@@ -35,6 +41,7 @@ class Carnet {
     const contact = contactOrData instanceof Contact ? contactOrData.clone() : new Contact(contactOrData);
     contact.id = this._nextId++;
     this._contacts.set(contact.id, contact);
+    this._revision++;
     return contact;
   }
 
@@ -72,17 +79,21 @@ class Carnet {
     const contact = contactOrData instanceof Contact ? contactOrData.clone() : new Contact(contactOrData);
     contact.id = key;
     this._contacts.set(key, contact);
+    this._revision++;
     return contact;
   }
 
   /** @returns {boolean} true si un contact a été supprimé. */
   remove(id) {
-    return this._contacts.delete(Number(id));
+    const removed = this._contacts.delete(Number(id));
+    if (removed) this._revision++;
+    return removed;
   }
 
   clear() {
     this._contacts.clear();
     this._nextId = 1;
+    this._revision++;
   }
 
   /** Domaines présents, dans l'ordre de première apparition. */
