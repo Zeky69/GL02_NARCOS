@@ -1,0 +1,11 @@
+{
+  "name": "gl02-narcos",
+  "version": "1.0.0",
+  "description": "Projet GL02 - Equipe NARC'OS",
+  "main": "src/cli/index.js",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
