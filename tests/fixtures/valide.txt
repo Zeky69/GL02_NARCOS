@@ -1,0 +1,24 @@
+### Domaine : Nettoyage de locaux
+Nom : ALBERTI
+Prénom : Alexandre
+Entreprise : Sodexim
+Fonction : Commercial
+Email : albertia@cw.fr
+Téléphone1 : 0998099877
+Remarque : 15/01/23 : Premier contact téléphonique; 12/04/2023 - Rappel prévu
+Nom : SMITH
+Prénom : Dan
+Entreprise : infoTel
+Fonction : Conseiller clientèle
+Email : smithd@centre.fr
+Téléphone1 : +33 6 12 00 11 33
+Téléphone2 : 0325487612
+### Domaine : Sécurité électronique
+Nom : BALIN
+Prénom : Hélène
+Entreprise : ClearWater
+Fonction : Manager
+Email : n.balin@mail.infotel.fr
+Téléphone1 : 0325487612
+Remarque : 20/05/23 : Contrat validé et signé
+END
