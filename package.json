@@ -4,7 +4,7 @@
   "description": "Projet GL02 - Equipe NARC'OS",
   "main": "src/cli/index.js",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test"
   },
   "dependencies": {},
   "devDependencies": {}
