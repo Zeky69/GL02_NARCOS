@@ -1,0 +1,87 @@
+### Domaine : Électricité
+Nom : LEFÈVRE
+Prénom : Julie
+Entreprise : Saveurs Locales 1
+Fonction : Directeur commercial
+Email : julie.lefevre1@saveurs.fr
+Téléphone1 : 07 00 00 68 61
+Téléphone2 : 03 25 47 83 05
+Remarque : 05/07/24 : Pas intéressé pour le moment; 14/03/2025 : Rendez-vous fixé
+Nom : THOMAS
+Prénom : Antoine
+Entreprise : BTP Services 11
+Fonction : Chef de projet
+Email : antoine.thomas11@btp.fr
+Téléphone1 : 06 10 00 49 61
+Remarque : 13/06/2024 : Rendez-vous fixé
+### Domaine : Informatique
+Nom : MARTIN
+Prénom : Camille
+Entreprise : Sodexim 2
+Fonction : Responsable technique
+Email : camille.martin2@sodexim.fr
+Téléphone1 : 07 01 00 02 17
+Nom : PETIT
+Prénom : Chloé
+Entreprise : Saveurs Locales 4
+Fonction : Comptable
+Email : chloe.petit4@saveurs.fr
+Téléphone1 : 07 03 00 92 08
+Remarque : 06/04/23 : Contrat validé et signé
+Nom : LAURENT
+Prénom : Hélène
+Entreprise : Jardins & Co 7
+Fonction : Assistant de direction
+Email : helene.laurent7@jardins.fr
+Téléphone1 : 07 06 00 69 99
+### Domaine : Travaux et aménagements
+Nom : BERTRAND
+Prénom : Hélène
+Entreprise : AquaPur 3
+Fonction : Gérant
+Email : helene.bertrand3@aquapur.fr
+Téléphone1 : 07 02 00 59 24
+### Domaine : Espaces verts
+Nom : VINCENT
+Prénom : Pierre
+Entreprise : infoTel 5
+Fonction : Responsable achats
+Email : pierre.vincent5@infotel.fr
+Téléphone1 : 06 04 00 61 89
+Téléphone2 : 03 25 71 93 27
+### Domaine : Fontaines à eau
+Nom : THOMAS
+Prénom : Claire
+Entreprise : TransLog 6
+Fonction : Chef de projet
+Email : claire.thomas6@translog.fr
+Téléphone1 : 07 05 00 91 43
+Nom : SIMON
+Prénom : Camille
+Entreprise : infoTel 8
+Fonction : Comptable
+Email : camille.simon8@infotel.fr
+Téléphone1 : 06 07 00 41 16
+Remarque : 09/10/2023 : Relance par mail; 24/02/2023 : Contrat validé et signé
+### Domaine : Nettoyage de locaux
+Nom : ROBERT
+Prénom : Léa
+Entreprise : Saveurs Locales 9
+Fonction : Responsable technique
+Email : lea.robert9@saveurs.fr
+Téléphone1 : 06 08 00 13 86
+### Domaine : Sécurité électronique
+Nom : GARCIA
+Prénom : Léa
+Entreprise : Saveurs Locales 10
+Fonction : Gérant
+Email : lea.garcia10@saveurs.fr
+Téléphone1 : 06 09 00 99 57
+Remarque : 06/08/23 : Premier contact téléphonique; 20/09/23 : Rendez-vous fixé
+Nom : ROBERT
+Prénom : Hélène
+Entreprise : BTP Services 12
+Fonction : Comptable
+Email : helene.robert12@btp.fr
+Téléphone1 : 06 11 00 16 69
+END

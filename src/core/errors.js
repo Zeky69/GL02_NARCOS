@@ -52,4 +52,15 @@ class InvalidContactsError extends Error {
   }
 }
 
-module.exports = { BaseProspectFormatError, FileAccessError, EmptyCarnetError, InvalidContactsError };
+/** Aucun contact ne correspond à l'ID demandé. */
+class ContactNotFoundError extends Error {
+  constructor(id) {
+    super(`Aucun contact avec l'ID ${id}.`);
+    this.name = 'ContactNotFoundError';
+    this.id = id;
+  }
+}
+
+module.exports = {
+  BaseProspectFormatError, FileAccessError, EmptyCarnetError, InvalidContactsError, ContactNotFoundError,
+};
