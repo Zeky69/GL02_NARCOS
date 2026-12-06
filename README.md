@@ -134,6 +134,82 @@ END
 
 ---
 
+## Étudiant 3 — Consultation, chronologie et vue secteur
+
+Exigences couvertes : `SF01`, `SF06`, `SF09`, `SNF02`.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `src/services/ViewService.js` | Sélection (`--all`, `--ids`, `--interval`), filtres cumulables (`--domain`, `--p`) et mise en forme du tableau de contacts (SF01). |
+| `src/services/TimelineService.js` | Extraction et tri chronologique (`asc` / `desc`) des remarques datées `JJ/MM/AA` ou `JJ/MM/AAAA` (SF06). |
+| `src/services/OverviewService.js` | Regroupement par domaine, comptage, pourcentage arrondi, dernière date de contact, tri décroissant et barres ASCII de 22 caractères max (SF09). |
+| `src/cli/commands/views.js` | Actions CLI `listAction`, `timelineAction` et `overviewAction` branchées dans `src/cli/app.js`. |
+| `tests/views.test.js` | Tests unitaires sur les filtres, le tri, les statistiques, l'intégration CLI et les performances (2500 contacts < 1s). |
+
+### Commande `list` (SF01)
+
+```
+list [--all | --ids <id1,id2,...> | --interval <nb1> [nb2]] [--domain <d1,d2>] [--p <champ>,<texte>]
+```
+
+- **Sélecteurs exclusifs** (un seul à la fois ; sans sélecteur, `--all` est utilisé par défaut) :
+  - `--all` : tous les contacts du carnet.
+  - `--ids 1,3,5` : uniquement les contacts dont l'ID est indiqué.
+  - `--interval 5` : contacts d'ID `1` à `5` ; `--interval 2 6` : contacts d'ID `2` à `6`.
+- **Filtres cumulables** :
+  - `--domain D1,D2` : garde uniquement les contacts des domaines donnés (insensible aux majuscules et aux accents).
+  - `--p <champ>,<texte>` (ou `-p`, `--pattern`) : recherche partielle sur un champ (ex. `--p name,Martin`, `--p entreprise,infoTel`, `--p phone,0607`).
+- Affiche les contacts sous forme de tableau aligné suivi du compteur `Total: X contact(s) affiché(s)`.
+
+Exemples :
+
+```
+narcos> list --all
+narcos> list --interval 1 5 --domain Informatique
+narcos> list --domain Électricité,Informatique --p entreprise,Saveurs
+```
+
+### Commande `timeline` (SF06)
+
+```
+timeline (--id <id> | --all) [--order asc|desc]
+```
+
+- Extrait les interactions datées (`JJ/MM/AA` ou `JJ/MM/AAAA`) présentes dans le champ `Remarque`.
+- `--id <id>` : chronologie d'un contact précis.
+- `--all` : chronologie globale de tout le carnet.
+- `--order asc|desc` : ordre croissant (du plus ancien au plus récent) ou décroissant (par défaut, du plus récent au plus ancien).
+- Les remarques sans date ou avec une date impossible sont ignorées sans planter l'affichage.
+
+Exemples :
+
+```
+narcos> timeline --id 1
+narcos> timeline --all --order asc
+```
+
+### Commande `overview` (SF09)
+
+```
+overview [--domain <d1,d2>]
+```
+
+- Regroupe les contacts par domaine (les contacts sans domaine apparaissent dans `Non classé`).
+- Pour chaque domaine : nombre de contacts, pourcentage arrondi, date du dernier contact trouvé dans les remarques et barre ASCII (`#`, 22 caractères maximum).
+- Les domaines sont triés par nombre de contacts décroissant, avec une ligne `Total` récapitulative en bas.
+- `--domain D1,D2` permet de limiter les statistiques à certains domaines.
+
+Exemples :
+
+```
+narcos> overview
+narcos> overview --domain Informatique,Électricité
+```
+
+---
+
 ## Étudiant 4 — CLI, édition, jeu de données et tests d'intégration
 
 Exigences couvertes : `SF05`, `SNF02`, `SNF03`, `SNF05`.

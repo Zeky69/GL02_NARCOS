@@ -113,12 +113,12 @@ test('app : guillemet non fermé signalé sans planter', async () => {
   assert.match(io.err[0], /non fermé/);
 });
 
-test('app : commandes des autres étudiants signalées comme non disponibles tant qu\'elles n\'existent pas', async () => {
+test('app : commande list branchée sur src/cli/commands/views.js', async () => {
   const io = fakeIO();
   const app = createApp({ io });
   const r = await app.execute('list --all');
-  assert.equal(r.code, 1);
-  assert.match(io.err[0], /pas encore disponible.*listAction.*src\/cli\/commands\/views\.js/);
+  assert.equal(r.code, 0);
+  assert.match(io.out.join('\n'), /Total: 0 contact\(s\) affiché\(s\)/);
 });
 
 test('app : load → edit → save dans la même session, état « non sauvegardé » suivi', async () => {
