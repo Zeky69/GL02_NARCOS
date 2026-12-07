@@ -4,11 +4,11 @@
 /**
  * Point d'entrée du logiciel.
  *
- *   node src/cli/index.js                      → shell interactif, carnet vide
- *   node src/cli/index.js <fichier.txt>        → charge le fichier BaseProspect puis ouvre le shell (SF08) ;
+ *   node src/cli/index.js                      -> shell interactif, carnet vide
+ *   node src/cli/index.js <fichier.txt>        -> charge le fichier BaseProspect puis ouvre le shell (SF08) ;
  *                                 si le chargement échoue, l'outil s'arrête avec un code d'erreur
- *   node src/cli/index.js <commande> [...]     → exécute la commande puis ouvre le shell
- *   node src/cli/index.js --help | --version   → affiche l'aide ou la version et quitte
+ *   node src/cli/index.js <commande> [...]     -> exécute la commande puis ouvre le shell
+ *   node src/cli/index.js --help | --version   -> affiche l'aide ou la version et quitte
  *
  * Le shell lit aussi des commandes redirigées : `node src/cli/index.js < commandes.txt`.
  */
@@ -49,7 +49,7 @@ async function main(argv, streams = {}) {
       // SF08 : on peut passer directement le fichier au lancement de l'outil.
       const loads = !app.hasCommand(first) || first === 'load';
       const { code } = await app.executeTokens(loads ? (app.hasCommand(first) ? argv : ['load', ...argv]) : argv);
-      // SF08 : fichier introuvable, illisible ou mal formé → l'outil s'arrête net avec le code d'erreur.
+      // SF08 : fichier introuvable, illisible ou mal formé -> l'outil s'arrête net avec le code d'erreur.
       if (loads && code !== 0) return code;
     }
 

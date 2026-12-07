@@ -13,7 +13,7 @@ const DEFAULT_DOMAIN = 'Non classé';
  */
 class Carnet {
   constructor() {
-    /** @type {Map<number, Contact>} — Map : accès O(1) par ID et ordre d'insertion conservé (SNF02). */
+    /** @type {Map<number, Contact>} (Map : accès O(1) par ID et ordre d'insertion conservé, SNF02). */
     this._contacts = new Map();
     this._nextId = 1;
     this._revision = 0;

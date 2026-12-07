@@ -69,7 +69,7 @@ test('editAction : syntaxe du cahier « 3 --set surname John --set name Doe »',
   const code = editAction(app.carnet, ['3', '--set', 'surname', 'John', '--set', 'name', 'Doe'], io);
   assert.equal(code, 0);
   assert.match(io.out[0], /Contact ID 3 modifié avec succès \(2 modification\(s\)\)/);
-  assert.match(io.out[1], /Contact ID 3 — DOE John/);
+  assert.match(io.out[1], /Contact ID 3 : DOE John/);
   assert.match(io.out[1], /Historique des remarques \(1\)/);
 });
 

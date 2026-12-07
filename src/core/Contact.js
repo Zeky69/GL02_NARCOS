@@ -24,7 +24,7 @@ const FIELD_LABELS = Object.freeze({
 });
 
 /**
- * Noms de champs acceptés en ligne de commande (--set, --p) → champ interne.
+ * Noms de champs acceptés en ligne de commande (--set, --p) -> champ interne.
  * « name » / « surname » suivent l'exemple de SF05 (« --set surname John --set name Doe ») :
  * surname = prénom, name = nom (voir README, écarts au cahier des charges).
  */

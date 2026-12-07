@@ -30,7 +30,7 @@ const defaultIO = {
  * @param {string} file
  * @param {import('../../core/Carnet')} carnet
  * @param {object} [options] { beforeAdd } transmis à StorageService.loadFile (doublons, SF04)
- * @param {object} [io] { log, error, confirm } — injectable pour les tests
+ * @param {object} [io] { log, error, confirm }, injectable pour les tests
  */
 async function loadAction(file, carnet, options = {}, io = defaultIO) {
   try {

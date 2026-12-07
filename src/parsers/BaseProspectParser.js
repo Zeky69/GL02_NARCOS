@@ -49,10 +49,10 @@ const FIELD_LIST_TEXT = FIELD_ORDER.map((f) => `"${f.key} :"`).join(', ');
  * Analyse le contenu d'un fichier BaseProspect.
  *
  * - Erreur de structure (ligne inconnue, champ hors ordre, email/téléphone mal formé,
- *   contenu après END, ...) → BaseProspectFormatError (chargement annulé, aucun contact gardé).
+ *   contenu après END, ...) -> BaseProspectFormatError (chargement annulé, aucun contact gardé).
  * - Petites erreurs (champ obligatoire vide ou absent, remarque > 250 caractères,
- *   remarque non datée, date impossible) → anomalies non bloquantes.
- * - END absent → endFound = false (l'appelant demande confirmation à l'utilisateur).
+ *   remarque non datée, date impossible) -> anomalies non bloquantes.
+ * - END absent -> endFound = false (l'appelant demande confirmation à l'utilisateur).
  *
  * @param {string} text contenu du fichier (déjà décodé en UTF-8)
  * @returns {{
@@ -171,7 +171,7 @@ function parse(text) {
       );
     }
 
-    // Champs obligatoires sautés entre le précédent et celui-ci → contact incomplet.
+    // Champs obligatoires sautés entre le précédent et celui-ci -> contact incomplet.
     for (let j = current.lastIndex + 1; j < index; j++) {
       if (FIELD_ORDER[j].mandatory) {
         anomaly(lineNo, FIELD_ORDER[j].field, `contact incomplet : champ "${FIELD_ORDER[j].key}" absent`);

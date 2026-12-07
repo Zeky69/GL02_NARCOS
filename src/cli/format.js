@@ -9,7 +9,7 @@ const Contact = require('../core/Contact');
  */
 function formatContact(contact) {
   const width = Math.max(...Contact.ALL_FIELDS.map((f) => Contact.FIELD_LABELS[f].length));
-  const lines = [`Contact ID ${contact.id} — ${contact.fullName}`];
+  const lines = [`Contact ID ${contact.id} : ${contact.fullName}`];
   for (const field of Contact.ALL_FIELDS) {
     if (field === 'remarque') continue;
     const value = contact[field] || (Contact.isMandatory(field) ? '(manquant)' : '-');

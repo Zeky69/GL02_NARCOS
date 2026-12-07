@@ -5,7 +5,7 @@
  * d'une ligne de commande sur le carnet en mémoire de la session.
  *
  * Le carnet vit en mémoire pendant toute la session (shell interactif) : on peut
- * enchaîner load → list → edit → save sans écriture disque intermédiaire, ce qui
+ * enchaîner load -> list -> edit -> save sans écriture disque intermédiaire, ce qui
  * respecte SNF01 (aucune écriture sans confirmation).
  */
 
@@ -97,7 +97,7 @@ function createApp({ io, today, actions = {} } = {}) {
     .name('Synchronisation des contacts')
     .bin('node src/cli/index.js')
     .version(pkg.version)
-    .description('Contacts des smartphones (vCard) et BaseProspect — RegistreTPE')
+    .description('Contacts des smartphones (vCard) et BaseProspect (RegistreTPE)')
     .configure({ autoCast: false })
     .strict(false);
 

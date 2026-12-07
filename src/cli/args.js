@@ -126,14 +126,14 @@ function parseOptions(tokens, spec) {
   return { positionals, options, errors };
 }
 
-/** "1, 2,3" → [1, 2, 3] ; null si une valeur n'est pas un entier positif. */
+/** "1, 2,3" -> [1, 2, 3] ; null si une valeur n'est pas un entier positif. */
 function parseIdList(text) {
   const parts = String(text).split(',').map((s) => s.trim()).filter(Boolean);
   if (!parts.length || parts.some((p) => !/^\d+$/.test(p))) return null;
   return parts.map(Number);
 }
 
-/** "A, B" → ['A', 'B'] */
+/** "A, B" -> ['A', 'B'] */
 function parseNameList(text) {
   return String(text).split(',').map((s) => s.trim()).filter(Boolean);
 }
