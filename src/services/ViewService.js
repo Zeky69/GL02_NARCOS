@@ -176,43 +176,34 @@ function getContacts(carnet, options) {
   };
 }
 
-// Prépare le tableau texte à afficher dans le terminal
+// Ligne de total de la maquette SF01 (tout est affiché sur une seule page)
+function formatTotal(nombre) {
+  return 'Total : ' + nombre + ' contact(s) affiché(s) [Page 1/1]';
+}
+
+// Prépare le tableau texte à afficher dans le terminal (colonnes de la maquette SF01)
 function formatContactTable(contacts) {
   const liste = contacts || [];
 
   if (liste.length === 0) {
-    return 'Aucun contact à afficher.\nTotal: 0 contact(s) affiché(s)';
+    return 'Aucun contact à afficher.\n' + formatTotal(0);
   }
 
-  const colonnes = [
-    { key: 'id', label: 'ID' },
-    { key: 'nom', label: 'Nom' },
-    { key: 'prenom', label: 'Prénom' },
-    { key: 'entreprise', label: 'Entreprise' },
-    { key: 'fonction', label: 'Fonction' },
-    { key: 'email', label: 'Email' },
-    { key: 'telephone1', label: 'Téléphone1' },
-    { key: 'domaine', label: 'Domaine' },
-  ];
+  const labels = ['ID', 'Nom et Prénom', 'Entreprise', 'Fonction', 'Email', 'Téléphone'];
 
   // On prépare les valeurs de chaque ligne pour calculer la largeur des colonnes
   const lignes = [];
-  const largeurs = [];
-  for (let j = 0; j < colonnes.length; j++) {
-    largeurs.push(colonnes[j].label.length);
-  }
+  const largeurs = labels.map(function (l) { return l.length; });
 
   for (let i = 0; i < liste.length; i++) {
     const c = liste[i];
     const row = [
       String(c.id),
-      c.nom || '-',
-      c.prenom || '-',
+      c.fullName || '-',
       c.entreprise || '-',
       c.fonction || '-',
       c.email || '-',
       c.telephone1 || '-',
-      c.domaine || Carnet.DEFAULT_DOMAIN,
     ];
 
     for (let j = 0; j < row.length; j++) {
@@ -223,34 +214,19 @@ function formatContactTable(contacts) {
     lignes.push(row);
   }
 
-  // Construction de l'en-tête et de la ligne de séparation
-  const enteteParts = [];
-  const sepParts = [];
-  for (let j = 0; j < colonnes.length; j++) {
-    enteteParts.push(colonnes[j].label.padEnd(largeurs[j]));
-    sepParts.push('-'.repeat(largeurs[j]));
-  }
-
   const sortie = [];
-  sortie.push(enteteParts.join(' | '));
-  sortie.push(sepParts.join('-+-'));
+  sortie.push(labels.map(function (l, j) { return l.padEnd(largeurs[j]); }).join(' | '));
+  sortie.push(largeurs.map(function (w) { return '-'.repeat(w); }).join('-+-'));
 
-  // Ajout des lignes de contacts
+  // On aligne l'ID à droite, le reste à gauche
   for (let i = 0; i < lignes.length; i++) {
-    const rowParts = [];
-    for (let j = 0; j < colonnes.length; j++) {
-      // On aligne l'ID à droite, le reste à gauche
-      if (j === 0) {
-        rowParts.push(lignes[i][j].padStart(largeurs[j]));
-      } else {
-        rowParts.push(lignes[i][j].padEnd(largeurs[j]));
-      }
-    }
-    sortie.push(rowParts.join(' | '));
+    sortie.push(lignes[i].map(function (v, j) {
+      return j === 0 ? v.padStart(largeurs[j]) : v.padEnd(largeurs[j]);
+    }).join(' | '));
   }
 
   sortie.push('');
-  sortie.push('Total: ' + liste.length + ' contact(s) affiché(s)');
+  sortie.push(formatTotal(liste.length));
 
   return sortie.join('\n');
 }
@@ -258,5 +234,6 @@ function formatContactTable(contacts) {
 module.exports = {
   getContacts,
   formatContactTable,
+  formatTotal,
   normaliserTexte,
 };

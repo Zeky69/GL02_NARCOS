@@ -52,6 +52,21 @@ class InvalidContactsError extends Error {
   }
 }
 
+/** Fichier vCard non conforme à la grammaire du cahier des charges : l'import est annulé (SF02). */
+class ParseError extends Error {
+  /**
+   * @param {number} line numéro de ligne (1 = première ligne)
+   * @param {string} message ce qui ne va pas
+   * @param {string} [found] contenu de la ligne fautive
+   */
+  constructor(line, message, found) {
+    super(`Ligne ${line} : ${message}${found ? `. Trouvé : "${found}"` : ''}`);
+    this.name = 'ParseError';
+    this.line = line;
+    this.found = found;
+  }
+}
+
 /** Aucun contact ne correspond à l'ID demandé. */
 class ContactNotFoundError extends Error {
   constructor(id) {
@@ -62,5 +77,5 @@ class ContactNotFoundError extends Error {
 }
 
 module.exports = {
-  BaseProspectFormatError, FileAccessError, EmptyCarnetError, InvalidContactsError, ContactNotFoundError,
+  BaseProspectFormatError, FileAccessError, EmptyCarnetError, InvalidContactsError, ContactNotFoundError, ParseError,
 };

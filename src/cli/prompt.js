@@ -8,7 +8,7 @@ const YES = ['o', 'oui', 'y', 'yes'];
  * Lecteur de lignes partagé par le shell et les questions interactives.
  *
  * Les lignes reçues sont mises en file d'attente : aucune n'est perdue quand
- * l'entrée est redirigée (ex. `narcos < commandes.txt`), même si plusieurs
+ * l'entrée est redirigée (ex. `node src/cli/index.js < commandes.txt`), même si plusieurs
  * lignes arrivent pendant l'exécution d'une commande.
  */
 class LineReader {

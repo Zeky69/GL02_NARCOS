@@ -1,11 +1,8 @@
 {
-  "name": "gl02-narcos",
+  "name": "gl02-contacts-baseprospect",
   "version": "1.0.0",
-  "description": "Projet GL02 - Equipe NARC'OS",
+  "description": "Projet GL02 - Synchronisation des contacts smartphone / BaseProspect",
   "main": "src/cli/index.js",
-  "bin": {
-    "narcos": "src/cli/index.js"
-  },
   "scripts": {
     "start": "node src/cli/index.js",
     "test": "node --test",

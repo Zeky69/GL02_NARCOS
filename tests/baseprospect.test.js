@@ -23,7 +23,7 @@ const yes = async () => true;
 const no = async () => false;
 
 function tmpDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'narcos-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'gl02-'));
 }
 
 /** Construit un fichier BaseProspect à partir de lignes. */

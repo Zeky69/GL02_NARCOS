@@ -13,6 +13,16 @@ function formatDateFr(date) {
   return jour + '/' + mois + '/' + annee;
 }
 
+// Formate une Date UTC en JJ/MM/AA (format de la maquette SF06)
+function formatDateShort(date) {
+  return formatDateFr(date).slice(0, 6) + String(date.getUTCFullYear()).slice(-2);
+}
+
+// Nom du contact comme dans la maquette : « Dan SMITH »
+function nomAffiche(contact) {
+  return (contact.prenom + ' ' + contact.nom.toUpperCase()).trim();
+}
+
 // Récupère les interactions datées d'un contact ou de tout le carnet
 function getTimeline(carnet, options) {
   const opts = options || {};
@@ -79,10 +89,12 @@ function getTimeline(carnet, options) {
       events.push({
         date: note.date,
         dateFormatted: formatDateFr(note.date),
+        dateShort: formatDateShort(note.date),
         dateText: note.dateText,
         text: note.text,
         contactId: contact.id,
         contactName: contact.fullName,
+        contactLabel: nomAffiche(contact),
         entreprise: contact.entreprise,
         domaine: contact.domaine,
       });
@@ -112,28 +124,39 @@ function getTimeline(carnet, options) {
   };
 }
 
-// Formate la chronologie pour l'affichage dans le terminal
+// Formate la chronologie pour l'affichage dans le terminal (maquette SF06 : frise verticale)
 function formatTimeline(result) {
   const lignes = [];
-  const sens = result.order === 'asc' ? 'croissant' : 'décroissant';
+  const sens = result.order === 'asc' ? 'chronologique' : 'antéchronologique';
 
   if (result.mode === 'single' && result.contact) {
-    lignes.push('Chronologie du contact ID ' + result.contact.id + ' — ' + result.contact.fullName + ' (ordre ' + sens + ') :');
+    const c = result.contact;
+    const entreprise = c.entreprise ? ' (' + c.entreprise + ')' : '';
+    lignes.push('CHRONOLOGIE DES INTERACTIONS - ' + nomAffiche(c) + entreprise);
   } else {
-    lignes.push('Chronologie du carnet complet (ordre ' + sens + ') :');
+    lignes.push('CHRONOLOGIE DES INTERACTIONS - Carnet complet');
   }
+  lignes.push('');
 
   if (result.events.length === 0) {
-    lignes.push('  Aucune interaction datée trouvée.');
+    lignes.push(result.mode === 'single'
+      ? 'Aucun historique d\'interaction n\'est disponible pour ce prospect.'
+      : 'Aucun historique d\'interaction n\'est disponible dans le carnet.');
+    lignes.push('');
   } else {
     for (let i = 0; i < result.events.length; i++) {
       const ev = result.events[i];
-      if (result.mode === 'single') {
-        lignes.push('  [' + ev.dateFormatted + '] ' + ev.text);
-      } else {
-        const infoEntreprise = ev.entreprise ? ' (' + ev.entreprise + ')' : '';
-        lignes.push('  [' + ev.dateFormatted + '] #' + ev.contactId + ' ' + ev.contactName + infoEntreprise + ' : ' + ev.text);
+      if (i > 0) {
+        lignes.push('   |');
+        lignes.push('');
       }
+      if (result.mode === 'single') {
+        lignes.push('[' + ev.dateShort + '] ' + ev.text);
+      } else {
+        const entreprise = ev.entreprise ? ' (' + ev.entreprise + ')' : '';
+        lignes.push('[' + ev.dateShort + '] #' + ev.contactId + ' ' + ev.contactLabel + entreprise + ' : ' + ev.text);
+      }
+      lignes.push('');
     }
   }
 
@@ -141,7 +164,7 @@ function formatTimeline(result) {
     lignes.push('Note : ' + result.ignoredCount + ' remarque(s) sans date valide ignorée(s).');
   }
 
-  lignes.push('Total: ' + result.events.length + ' interaction(s) affichée(s)');
+  lignes.push('Total : ' + result.events.length + ' interaction(s) répertoriée(s) (Ordre : ' + sens + ')');
   return lignes.join('\n');
 }
 
@@ -149,4 +172,5 @@ module.exports = {
   getTimeline,
   formatTimeline,
   formatDateFr,
+  formatDateShort,
 };

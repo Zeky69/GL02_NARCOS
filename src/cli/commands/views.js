@@ -3,10 +3,13 @@
 // Actions CLI pour les commandes list (SF01), timeline (SF06) et overview (SF09)
 // On passe par l'objet io pour tout l'affichage pour que ça marche dans le shell
 
-const { getContacts, formatContactTable } = require('../../services/ViewService');
+const { getContacts, formatContactTable, formatTotal } = require('../../services/ViewService');
 const { getTimeline, formatTimeline } = require('../../services/TimelineService');
 const { getOverview, formatOverview } = require('../../services/OverviewService');
 const { ContactNotFoundError } = require('../../core/errors');
+
+const LIST_USAGE = 'list [--all | --ids <id1,id2,...> | --interval <nb1> [nb2]] [--domain <d1,d2>] [--p <champ>,<texte>]';
+const TIMELINE_USAGE = 'timeline (--id <id> | --all) [--order asc|desc]';
 
 const defaultIO = {
   log: function (msg) { console.log(msg); },
@@ -20,7 +23,8 @@ function listAction(carnet, options, io) {
 
   if (result.error) {
     out.error('Erreur : ' + result.error);
-    out.error('Utilisez "list --help" pour voir la syntaxe.');
+    out.error('Syntaxe : ' + LIST_USAGE);
+    out.error('Utilisez "list --help" pour la documentation complète.');
     return 1;
   }
 
@@ -31,7 +35,7 @@ function listAction(carnet, options, io) {
 
   if (carnet.isEmpty()) {
     out.log('Le carnet est vide.');
-    out.log('Total: 0 contact(s) affiché(s)');
+    out.log(formatTotal(0));
     return 0;
   }
 
@@ -49,6 +53,8 @@ function timelineAction(carnet, options, io) {
   } catch (err) {
     if (err instanceof ContactNotFoundError) {
       out.error('Erreur : ' + err.message);
+      out.error('Syntaxe : ' + TIMELINE_USAGE);
+      out.error('Utilisez "timeline --help" pour la documentation complète.');
       return 6;
     }
     throw err;
@@ -56,13 +62,14 @@ function timelineAction(carnet, options, io) {
 
   if (result.error) {
     out.error('Erreur : ' + result.error);
-    out.error('Utilisez "timeline --help" pour voir la syntaxe.');
+    out.error('Syntaxe : ' + TIMELINE_USAGE);
+    out.error('Utilisez "timeline --help" pour la documentation complète.');
     return 1;
   }
 
   if (carnet.isEmpty()) {
     out.log('Le carnet est vide.');
-    out.log('Total: 0 interaction(s) affichée(s)');
+    out.log('Total : 0 interaction(s) répertoriée(s)');
     return 0;
   }
 
@@ -75,12 +82,15 @@ function overviewAction(carnet, options, io) {
   const out = io || defaultIO;
 
   if (carnet.isEmpty()) {
-    out.log('Le carnet est vide. Chargez un fichier avec "load" ou "import".');
-    out.log('Total: 0 contact(s) sur 0 domaine(s)');
-    return 0;
+    out.error('Erreur : le carnet est vide, aucune vue d\'ensemble à afficher.');
+    out.error('Chargez d\'abord un fichier avec "load" ou "import".');
+    return 1;
   }
 
   const result = getOverview(carnet, options);
+  if (result.unknownDomains.length > 0) {
+    out.log('Avertissement : domaine(s) inconnu(s) ignoré(s) : ' + result.unknownDomains.join(', '));
+  }
   out.log(formatOverview(result));
   return 0;
 }

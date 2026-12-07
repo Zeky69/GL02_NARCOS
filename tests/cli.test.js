@@ -118,11 +118,11 @@ test('app : commande list branchée sur src/cli/commands/views.js', async () => 
   const app = createApp({ io });
   const r = await app.execute('list --all');
   assert.equal(r.code, 0);
-  assert.match(io.out.join('\n'), /Total: 0 contact\(s\) affiché\(s\)/);
+  assert.match(io.out.join('\n'), /Total : 0 contact\(s\) affiché\(s\) \[Page 1\/1\]/);
 });
 
 test('app : load → edit → save dans la même session, état « non sauvegardé » suivi', async () => {
-  const dir = require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(), 'narcos-cli-'));
+  const dir = require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(), 'gl02-cli-'));
   const target = path.join(dir, 'out.txt');
   const io = fakeIO(['o']);
   const app = createApp({ io, today: new Date(2026, 11, 2) });

@@ -55,6 +55,15 @@ function getOverview(carnet, options) {
     }
   }
 
+  // Domaines demandés qui n'existent pas dans le carnet
+  const unknownDomains = [];
+  if (filtreDomaines) {
+    const connus = [...groupes.keys()].map(normaliserTexte);
+    for (let i = 0; i < filtreDomaines.length; i++) {
+      if (!connus.includes(filtreDomaines[i])) unknownDomains.push(opts.domains[i]);
+    }
+  }
+
   const stats = [];
   let totalContacts = 0;
   let globalLastDate = null;
@@ -100,6 +109,7 @@ function getOverview(carnet, options) {
 
   return {
     domains: stats,
+    unknownDomains: unknownDomains,
     totalContacts: totalContacts,
     totalDomains: stats.length,
     lastContactDate: globalLastDate,
@@ -110,7 +120,7 @@ function getOverview(carnet, options) {
 // Formate la vue d'ensemble en tableau avec barres ASCII et ligne Total
 function formatOverview(overview) {
   if (!overview || overview.totalContacts === 0) {
-    return 'Aucun contact à analyser pour cette vue d\'ensemble.\nTotal: 0 contact(s) sur 0 domaine(s)';
+    return 'Aucun contact à analyser pour cette vue d\'ensemble.\nTotal : 0 contact(s) sur 0 domaine(s)';
   }
 
   // Calcul des largeurs de colonnes pour que le tableau soit bien aligné

@@ -240,4 +240,4 @@ async function saveFile(carnet, targetPath, options = {}) {
   return { status: 'saved', path: finalPath, contactCount: contacts.length, domains, warnings };
 }
 
-module.exports = { loadFile, saveFile, resolveSavePath, defaultFileName, checkContacts };
+module.exports = { loadFile, saveFile, atomicWrite, resolveSavePath, defaultFileName, checkContacts };

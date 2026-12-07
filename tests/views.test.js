@@ -185,13 +185,13 @@ test('ViewService : formatContactTable affiche le tableau et le compteur Total',
   const res = getContacts(carnet, { ids: [1, 4] });
   const table = formatContactTable(res.contacts);
 
-  assert.match(table, /ID\s+\| Nom/);
-  assert.match(table, /LEFÈVRE/);
-  assert.match(table, /Non classé/);
-  assert.match(table, /Total: 2 contact\(s\) affiché\(s\)/);
+  // Colonnes de la maquette SF01 : ID, Nom et Prénom, Entreprise, Fonction, Email, Téléphone
+  assert.match(table.split('\n')[0], /^ID \| Nom et Prénom +\| Entreprise +\| Fonction +\| Email +\| Téléphone/);
+  assert.match(table, /LEFÈVRE Julie/);
+  assert.match(table, /Total : 2 contact\(s\) affiché\(s\) \[Page 1\/1\]/);
 
   const emptyTable = formatContactTable([]);
-  assert.match(emptyTable, /Total: 0 contact\(s\) affiché\(s\)/);
+  assert.match(emptyTable, /Total : 0 contact\(s\) affiché\(s\) \[Page 1\/1\]/);
 });
 
 // ================================================================ SF06 : TimelineService
@@ -211,9 +211,11 @@ test('TimelineService : chronologie d\'un contact (--id) en ordre desc et asc', 
   assert.equal(rAsc.events[1].dateFormatted, '14/03/2025');
 
   const texte = formatTimeline(rDesc);
-  assert.match(texte, /Contact ID 1|contact ID 1/);
-  assert.match(texte, /\[14\/03\/2025\] Rendez-vous fixé/);
-  assert.match(texte, /Total: 2 interaction\(s\) affichée\(s\)/);
+  // Maquette SF06 : titre, dates JJ/MM/AA, frise verticale, total avec l'ordre
+  assert.match(texte, /^CHRONOLOGIE DES INTERACTIONS - Julie LEFÈVRE \(Saveurs Locales\)/);
+  assert.match(texte, /\[14\/03\/25\] Rendez-vous fixé\n\n {3}\|\n\n\[05\/07\/24\]/);
+  assert.match(texte, /Total : 2 interaction\(s\) répertoriée\(s\) \(Ordre : antéchronologique\)/);
+  assert.match(formatTimeline(rAsc), /\(Ordre : chronologique\)/);
 });
 
 test('TimelineService : chronologie de tout le carnet (--all) et notes invalides ignorées', function () {
@@ -230,7 +232,7 @@ test('TimelineService : chronologie de tout le carnet (--all) et notes invalides
   assert.equal(rAll.ignoredCount, 2);
 
   const texte = formatTimeline(rAll);
-  assert.match(texte, /#1 LEFÈVRE Julie/);
+  assert.match(texte, /#1 Julie LEFÈVRE \(Saveurs Locales\)/);
   assert.match(texte, /2 remarque\(s\) sans date valide ignorée\(s\)/);
 });
 
@@ -302,7 +304,7 @@ test('OverviewService : filtre --domain et formatage du tableau avec total', fun
   // Carnet vide
   const vide = getOverview(new Carnet(), {});
   assert.equal(vide.totalContacts, 0);
-  assert.match(formatOverview(vide), /Total: 0 contact\(s\)/);
+  assert.match(formatOverview(vide), /Total : 0 contact\(s\)/);
   assert.equal(buildAsciiBar(0, 10), '');
 });
 
@@ -317,21 +319,24 @@ test('CLI views : listAction, timelineAction et overviewAction via createApp', a
   const rList = await app.execute('list --domain Informatique --p entreprise,Saveurs');
   assert.equal(rList.code, 0);
   assert.match(io.out.join('\n'), /PETIT/);
-  assert.match(io.out.join('\n'), /Total: 1 contact\(s\) affiché\(s\)/);
+  assert.match(io.out.join('\n'), /Total : 1 contact\(s\) affiché\(s\)/);
 
   // Commande list avec sélecteurs en conflit -> code 1
   const rListErr = await app.execute('list --all --ids 1,2');
   assert.equal(rListErr.code, 1);
   assert.match(io.err.join('\n'), /exclusives/);
+  assert.match(io.err.join('\n'), /Syntaxe : list /); // SF01 : la syntaxe correcte est rappelée
+  assert.match(io.err.join('\n'), /list --help/);
 
   // Commande timeline --all
   const rTime = await app.execute('timeline --all --order asc');
   assert.equal(rTime.code, 0);
-  assert.match(io.out.join('\n'), /Chronologie du carnet complet/);
+  assert.match(io.out.join('\n'), /CHRONOLOGIE DES INTERACTIONS - Carnet complet/);
 
   // Commande timeline --id inexistant
   const rTimeMissing = await app.execute('timeline --id 999');
   assert.equal(rTimeMissing.code, 6);
+  assert.match(io.err.join('\n'), /Syntaxe : timeline /); // SF06 : la syntaxe est rappelée
 
   // Commande overview
   const rOv = await app.execute('overview');
@@ -342,7 +347,11 @@ test('CLI views : listAction, timelineAction et overviewAction via createApp', a
   const ioVide = makeFakeIO();
   assert.equal(listAction(new Carnet(), { all: true }, ioVide), 0);
   assert.equal(timelineAction(new Carnet(), { all: true, order: 'desc' }, ioVide), 0);
-  assert.equal(overviewAction(new Carnet(), {}, ioVide), 0);
+  // SF09 : carnet vide → erreur (code 1) qui suggère load ou import
+  const ioOvVide = makeFakeIO();
+  assert.equal(overviewAction(new Carnet(), {}, ioOvVide), 1);
+  assert.match(ioOvVide.err.join('\n'), /vide/);
+  assert.match(ioOvVide.err.join('\n'), /load/);
 });
 
 // ================================================================ Exigences non fonctionnelles (SNF02, SNF03)
@@ -380,4 +389,12 @@ test('SNF03 : les services de vues ne contiennent ni console ni readline', funct
     const sansCommentaires = code.replace(/\/\/.*$/gm, '');
     assert.ok(!/console\.|readline/.test(sansCommentaires), fichiers[i] + ' ne doit pas utiliser console ou readline');
   }
+});
+
+test('SF06 : contact sans remarque datée → message d\'absence d\'historique', function () {
+  const carnet = new Carnet();
+  carnet.add({ nom: 'SANS', prenom: 'Note', entreprise: 'X', fonction: 'Y', email: 'a@b.fr', telephone1: '0102030405' });
+  const texte = formatTimeline(getTimeline(carnet, { id: 1 }));
+  assert.match(texte, /Aucun historique d'interaction n'est disponible pour ce prospect/);
+  assert.match(texte, /Total : 0 interaction\(s\)/);
 });

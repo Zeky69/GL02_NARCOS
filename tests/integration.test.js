@@ -21,7 +21,7 @@ const DATA = path.join(ROOT, 'data');
 const CLI = path.join(ROOT, 'src', 'cli', 'index.js');
 const yes = async () => true;
 
-const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'narcos-it-'));
+const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'gl02-it-'));
 
 /** Lance la CLI avec des commandes envoyées sur l'entrée standard. */
 function runCli(args, commands) {
@@ -72,7 +72,7 @@ test('aller-retour par les services : load → edit → save → load', async ()
   assert.equal(fs.readFileSync(target2, 'utf8'), fs.readFileSync(target, 'utf8'));
 });
 
-test('aller-retour par la CLI : narcos <fichier> → edit → save → nouvelle session load', () => {
+test('aller-retour par la CLI : lancement avec <fichier> → edit → save → nouvelle session load', () => {
   const target = path.join(tmpDir(), 'sortie.txt');
   const first = runCli([path.join('data', 'baseprospect_valide.txt')], [
     'edit 1 --set fonction Responsable achats --add-note Appel de relance',
@@ -169,4 +169,25 @@ test('SNF02 : la CLI charge, modifie et sauvegarde 2500 contacts en moins d\'une
   assert.equal(res.code, 0, res.err);
   assert.match(res.out, /Sauvegarde réussie : 2500 contact\(s\)/);
   assert.ok(ms < 1000, `durée : ${ms.toFixed(0)} ms`);
+});
+
+test('SF08 : au lancement, un fichier introuvable ou corrompu arrête l\'outil avec un code d\'erreur', () => {
+  const missing = runCli(['/introuvable.txt'], []);
+  assert.equal(missing.code, 2);
+  assert.match(missing.err, /introuvable/);
+  assert.doesNotMatch(missing.out, /^> /m);
+
+  const broken = runCli([path.join(DATA, 'baseprospect_corrompu.txt')], []);
+  assert.equal(broken.code, 3);
+  assert.doesNotMatch(broken.out, /^> /m);
+
+  const ok = runCli([path.join(DATA, 'baseprospect_valide.txt')], ['exit', 'o']);
+  assert.equal(ok.code, 0);
+  assert.match(ok.out, /^> /m);
+});
+
+test('SF03 : export sans sélection refusé par la CLI', () => {
+  const res = runCli([path.join(DATA, 'baseprospect_valide.txt')], ['export', 'exit', 'o']);
+  assert.match(res.err, /--all ou --ids/);
+  assert.equal(res.code, 1);
 });

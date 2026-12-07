@@ -16,6 +16,7 @@ const Carnet = require('../core/Carnet');
 const { tokenize, parseOptions, parseIdList, parseNameList } = require('./args');
 const { loadAction, saveAction } = require('./commands/baseprospect');
 const { editAction } = require('./commands/edit');
+const { makeDuplicateHook } = require('./commands/vcard');
 
 /** Options globales gérées par Caporal (ignorées par l'analyse des options de commande). */
 const GLOBAL_OPTIONS = Object.freeze({
@@ -56,7 +57,7 @@ function findExternalAction(name) {
 }
 
 /**
- * Crée une session NARC'OS.
+ * Crée une session du logiciel.
  * @param {{ io: {log:Function, error:Function, ask:Function, confirm:Function}, today?: Date,
  *           actions?: Record<string, Function> }} params
  *        `actions` permet de fournir (ou de simuler en test) les actions list, timeline, overview, import, export.
@@ -93,10 +94,10 @@ function createApp({ io, today, actions = {} } = {}) {
 
   const program = new Program();
   program
-    .name("NARC'OS")
-    .bin('narcos')
+    .name('Synchronisation des contacts')
+    .bin('node src/cli/index.js')
     .version(pkg.version)
-    .description('Synchronisation des contacts entre smartphones (vCard) et BaseProspect — RegistreTPE')
+    .description('Contacts des smartphones (vCard) et BaseProspect — RegistreTPE')
     .configure({ autoCast: false })
     .strict(false);
 
@@ -108,7 +109,8 @@ function createApp({ io, today, actions = {} } = {}) {
       const { positionals, errors } = readOptions({});
       if (positionals.length !== 1) errors.push('un seul fichier attendu (mettez le chemin entre guillemets s\'il contient des espaces).');
       if (errors.length) return usageError(errors, 'load <fichier>');
-      return loadAction(positionals[0], carnet, {}, io);
+      // SF08 : si le carnet n'est pas vide, chaque contact ajouté passe par la gestion des doublons (SF04).
+      return loadAction(positionals[0], carnet, { beforeAdd: makeDuplicateHook(io) }, io);
     });
 
   program
@@ -213,13 +215,15 @@ function createApp({ io, today, actions = {} } = {}) {
     .command('export', 'Exporter des contacts vers un fichier vCard (SF03)')
     .option('--all', 'Exporter tout le carnet')
     .option('--ids <ids>', 'Exporter les contacts donnés : --ids 1,2,3')
+    .option('--domain <domaines>', 'Ne garder que certains domaines : --domain D1,D2 (en plus de --all ou --ids)')
     .option('-o, --output <fichier>', 'Fichier de sortie (défaut : export_AAAAMMJJ_HHMM.vcf)')
-    .action(() => runExternal('export', 'export (--all | --ids <id1,id2,...>) [-o <fichier.vcf>]', () => {
+    .action(() => runExternal('export', 'export (--all | --ids <id1,id2,...>) [--domain <d1,d2>] [-o <fichier.vcf>]', () => {
       const { positionals, options, errors } = readOptions({
-        all: { type: 'flag' }, ids: { type: 'rest' }, o: { type: 'rest', aliases: ['-o', '--output'] },
+        all: { type: 'flag' }, ids: { type: 'rest' }, domain: { type: 'rest' }, o: { type: 'rest', aliases: ['-o', '--output'] },
       });
       if (positionals.length) errors.push(`argument(s) inattendu(s) "${positionals.join(' ')}".`);
       const normalized = { all: Boolean(options.all), output: options.o };
+      if (options.domain !== undefined) normalized.domains = parseNameList(options.domain);
       if (options.ids !== undefined) {
         normalized.ids = parseIdList(options.ids);
         if (!normalized.ids) errors.push('--ids attend des identifiants numériques séparés par des virgules.');
@@ -229,7 +233,7 @@ function createApp({ io, today, actions = {} } = {}) {
 
   // ------------------------------------------------------------ Session
   program
-    .command('exit', 'Quitter NARC\'OS (une confirmation est demandée s\'il reste des modifications non sauvegardées)')
+    .command('exit', 'Quitter le logiciel (une confirmation est demandée s\'il reste des modifications non sauvegardées)')
     .alias('quit')
     .action(async () => {
       if (isDirty() && !(await io.confirm('Des modifications n\'ont pas été sauvegardées (commande "save"). Quitter quand même ?'))) {
