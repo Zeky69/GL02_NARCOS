@@ -111,7 +111,7 @@ test('CLI : refuser la sauvegarde n\'écrit aucun fichier, erreurs signalées pa
 });
 
 test('CLI : --help et --version', () => {
-  const help = spawnSync(process.execPath, [CLI, '--help'], { encoding: 'utf8' });
+  const help = spawnSync(process.execPath, [CLI, '--help', '--no-color'], { encoding: 'utf8' });
   assert.equal(help.status, 0);
   for (const cmd of ['load', 'save', 'edit', 'list', 'timeline', 'overview', 'import', 'export']) {
     assert.match(help.stdout, new RegExp(`\\b${cmd}\\b`));
